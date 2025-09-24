@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚍 LokSafar Punjab - Smart Rural Transit</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="nav-brand">
+                    <span class="logo">🚍 LokSafar Punjab</span>
+                </div>
+                <div class="nav-menu" id="navMenu">
+                    <a href="#home" class="nav-link">Home</a>
+                    <a href="#routes" class="nav-link">Routes</a>
+                    <a href="#tracking" class="nav-link">Track Bus</a>
+                    <a href="#booking" class="nav-link">Book Ticket</a>
+                    <a href="#heritage" class="nav-link">Heritage</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <div class="nav-actions">
+                    <select id="languageSelector" class="form-control language-selector">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="pa">ਪੰਜਾਬੀ</option>
+                    </select>
+                    <button class="accessibility-toggle" id="accessibilityToggle" title="Accessibility Options">♿</button>
+                    <button class="nav-toggle" id="navToggle">☰</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Accessibility Panel -->
+    <div id="accessibilityPanel" class="accessibility-panel hidden">
+        <div class="accessibility-content">
+            <h3>Accessibility Options</h3>
+            <div class="accessibility-controls">
+                <button id="highContrastToggle" class="btn btn--secondary">High Contrast</button>
+                <button id="fontSizeIncrease" class="btn btn--secondary">A+</button>
+                <button id="fontSizeDecrease" class="btn btn--secondary">A-</button>
+                <button id="darkModeToggle" class="btn btn--secondary">🌙 Dark Mode</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">🚍 LokSafar Punjab</h1>
+                <p class="hero-subtitle">Real-time bus tracking across beautiful Punjab villages</p>
+                
+                <!-- Live Stats Dashboard -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="activeRoutes">4</div>
+                        <div class="stat-label">Active Routes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="livePassengers">83</div>
+                        <div class="stat-label">Live Passengers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="heritageRoutes">2</div>
+                        <div class="stat-label">Heritage Routes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="systemHealth">99.8%</div>
+                        <div class="stat-label">System Health</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="btn btn--primary" onclick="scrollToSection('tracking')">Track Live Buses</button>
+                    <button class="btn btn--primary" onclick="scrollToSection('booking')">Book QR Ticket</button>
+                    <button class="btn btn--secondary" onclick="scrollToSection('journey-planner')">Plan Journey</button>
+                    <button class="btn emergency-btn" id="emergencySOS">🚨 Emergency SOS</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Real-time Tracking Section -->
+    <section id="tracking" class="tracking-section">
+        <div class="container">
+            <h2>🗺️ Live Bus Tracking</h2>
+            <div class="tracking-content">
+                <div class="map-container">
+                    <div id="trackingMap" class="map"></div>
+                </div>
+                <div class="tracking-sidebar">
+                    <h3>Active Buses</h3>
+                    <div id="activeBusList" class="bus-list">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Route Information -->
+    <section id="routes" class="routes-section">
+        <div class="container">
+            <h2>🛤️ Route Information</h2>
+            <div id="routeCards" class="route-grid">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </section>
+
+    <!-- QR Ticket Booking -->
+    <section id="booking" class="booking-section">
+        <div class="container">
+            <h2>🎫 QR Ticket Booking</h2>
+            <div class="booking-container">
+                <div class="booking-form">
+                    <div class="form-group">
+                        <label class="form-label">Select Route</label>
+                        <select id="routeSelect" class="form-control">
+                            <option value="">Choose a route...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">From Stop</label>
+                        <select id="fromStop" class="form-control">
+                            <option value="">Select starting point...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">To Stop</label>
+                        <select id="toStop" class="form-control">
+                            <option value="">Select destination...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Passenger Name</label>
+                        <input type="text" id="passengerName" class="form-control" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" id="passengerPhone" class="form-control" placeholder="+91 XXXXX XXXXX">
+                    </div>
+                    <button id="bookTicket" class="btn btn--primary btn--full-width">Book Ticket</button>
+                </div>
+                <div id="ticketResult" class="ticket-result hidden">
+                    <div class="qr-ticket">
+                        <h3>🎫 Your QR Ticket</h3>
+                        <div id="qrCode" class="qr-code"></div>
+                        <div class="ticket-details">
+                            <p><strong>Route:</strong> <span id="ticketRoute"></span></p>
+                            <p><strong>From:</strong> <span id="ticketFrom"></span></p>
+                            <p><strong>To:</strong> <span id="ticketTo"></span></p>
+                            <p><strong>Fare:</strong> ₹<span id="ticketFare"></span></p>
+                            <p><strong>Valid Until:</strong> <span id="ticketValidity"></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Chatbot -->
+    <div id="chatbot" class="chatbot">
+        <div class="chatbot-header">
+            <span>🤖 AI Assistant</span>
+            <button id="chatToggle" class="chat-toggle">💬</button>
+        </div>
+        <div id="chatWindow" class="chat-window hidden">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <p>Hello! I'm your multilingual assistant. How can I help you today? 
+                    नमस्ते! मैं आपका बहुभाषी सहायक हूँ।
+                    ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਤੁਹਾਡਾ ਬਹੁਭਾਸ਼ੀ ਸਹਾਇਕ ਹਾਂ।</p>
+                </div>
+            </div>
+            <div class="chat-input">
+                <div class="quick-questions" id="quickQuestions">
+                    <!-- Dynamic content -->
+                </div>
+                <div class="input-area">
+                    <input type="text" id="chatInput" placeholder="Type your message..." class="form-control">
+                    <button id="voiceInput" class="voice-btn" title="Voice Input">🎤</button>
+                    <button id="sendMessage" class="btn btn--primary">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SMS ETA Service -->
+    <section id="sms-service" class="sms-section">
+        <div class="container">
+            <h2>📱 SMS ETA Alerts</h2>
+            <div class="sms-container">
+                <div class="sms-form">
+                    <p>Get real-time bus arrival alerts via SMS - No smartphone needed!</p>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" id="smsPhone" class="form-control" placeholder="+91 XXXXX XXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Select Route</label>
+                        <select id="smsRoute" class="form-control">
+                            <option value="">Choose a route...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Your Stop</label>
+                        <select id="smsStop" class="form-control">
+                            <option value="">Select your stop...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">SMS Language</label>
+                        <select id="smsLanguage" class="form-control">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी</option>
+                            <option value="pa">ਪੰਜਾਬੀ</option>
+                        </select>
+                    </div>
+                    <button id="subscribeSMS" class="btn btn--primary">Subscribe to Alerts</button>
+                </div>
+                <div class="sms-preview">
+                    <h3>SMS Preview</h3>
+                    <div class="sms-mockup" id="smsPreview">
+                        <p>📱 LokSafar: Bus PB01A1234 arriving at Golden Temple in 5 minutes. Current passengers: 18/40</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Multi-Modal Journey Planner -->
+    <section id="journey-planner" class="journey-section">
+        <div class="container">
+            <h2>🗺️ Multi-Modal Journey Planner</h2>
+            <div class="journey-planner">
+                <div class="planner-form">
+                    <div class="form-group">
+                        <label class="form-label">From</label>
+                        <input type="text" id="journeyFrom" class="form-control" placeholder="Enter starting location">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">To</label>
+                        <input type="text" id="journeyTo" class="form-control" placeholder="Enter destination">
+                    </div>
+                    <div class="transport-modes">
+                        <label class="mode-option">
+                            <input type="checkbox" value="bus" checked> 🚍 Bus
+                        </label>
+                        <label class="mode-option">
+                            <input type="checkbox" value="train"> 🚂 Train
+                        </label>
+                        <label class="mode-option">
+                            <input type="checkbox" value="metro"> 🚇 Metro
+                        </label>
+                        <label class="mode-option">
+                            <input type="checkbox" value="bike"> 🚲 Shared Bikes
+                        </label>
+                    </div>
+                    <button id="planJourney" class="btn btn--primary">Plan Journey</button>
+                </div>
+                <div id="journeyResults" class="journey-results hidden">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crowd Feedback System -->
+    <section id="feedback" class="feedback-section">
+        <div class="container">
+            <h2>⭐ Rate Your Journey</h2>
+            <div class="feedback-container">
+                <div class="feedback-form">
+                    <div class="form-group">
+                        <label class="form-label">Select Bus</label>
+                        <select id="feedbackBus" class="form-control">
+                            <option value="">Choose the bus you traveled...</option>
+                        </select>
+                    </div>
+                    <div class="rating-categories">
+                        <div class="rating-item">
+                            <label>🧹 Cleanliness</label>
+                            <div class="star-rating" data-category="cleanliness">
+                                <span data-rating="1">⭐</span><span data-rating="2">⭐</span><span data-rating="3">⭐</span><span data-rating="4">⭐</span><span data-rating="5">⭐</span>
+                            </div>
+                        </div>
+                        <div class="rating-item">
+                            <label>⏰ Punctuality</label>
+                            <div class="star-rating" data-category="punctuality">
+                                <span data-rating="1">⭐</span><span data-rating="2">⭐</span><span data-rating="3">⭐</span><span data-rating="4">⭐</span><span data-rating="5">⭐</span>
+                            </div>
+                        </div>
+                        <div class="rating-item">
+                            <label>🚗 Driver Behavior</label>
+                            <div class="star-rating" data-category="driver">
+                                <span data-rating="1">⭐</span><span data-rating="2">⭐</span><span data-rating="3">⭐</span><span data-rating="4">⭐</span><span data-rating="5">⭐</span>
+                            </div>
+                        </div>
+                        <div class="rating-item">
+                            <label>🪑 Comfort</label>
+                            <div class="star-rating" data-category="comfort">
+                                <span data-rating="1">⭐</span><span data-rating="2">⭐</span><span data-rating="3">⭐</span><span data-rating="4">⭐</span><span data-rating="5">⭐</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="submitFeedback" class="btn btn--primary">Submit Feedback</button>
+                </div>
+                <div class="feedback-stats">
+                    <h3>Recent Feedback</h3>
+                    <div id="feedbackDisplay" class="feedback-display">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Heritage Routes -->
+    <section id="heritage" class="heritage-section">
+        <div class="container">
+            <h2>🏛️ Heritage Routes</h2>
+            <div class="heritage-grid">
+                <div class="heritage-card">
+                    <div class="heritage-header">
+                        <h3>Golden Temple Route</h3>
+                        <span class="heritage-badge">Heritage</span>
+                    </div>
+                    <p>Experience the spiritual journey to the holiest shrine of Sikhism</p>
+                    <div class="heritage-features">
+                        <span class="feature">🏛️ Sacred Architecture</span>
+                        <span class="feature">🍽️ Community Kitchen</span>
+                        <span class="feature">🌅 24/7 Open</span>
+                    </div>
+                </div>
+                <div class="heritage-card">
+                    <div class="heritage-header">
+                        <h3>Jagatjit Palace Route</h3>
+                        <span class="heritage-badge">Heritage</span>
+                    </div>
+                    <p>French architectural masterpiece in the heart of Punjab</p>
+                    <div class="heritage-features">
+                        <span class="feature">🏰 Royal Palace</span>
+                        <span class="feature">🎨 French Architecture</span>
+                        <span class="feature">🌺 Beautiful Gardens</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Driver Dashboard Section -->
+    <section id="driver-dashboard" class="driver-section">
+        <div class="container">
+            <h2>🚛 Driver Dashboard</h2>
+            <div id="driverLogin" class="driver-login">
+                <div class="form-group">
+                    <label class="form-label">Driver ID</label>
+                    <input type="text" id="driverId" class="form-control" placeholder="Enter driver ID">
+                </div>
+                <button id="loginDriver" class="btn btn--primary">Login</button>
+            </div>
+            <div id="driverControls" class="driver-controls hidden">
+                <div class="driver-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="driverPassengers">0</div>
+                        <div class="stat-label">Current Passengers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="driverRoute">-</div>
+                        <div class="stat-label">Active Route</div>
+                    </div>
+                </div>
+                <div class="driver-actions">
+                    <button id="startTrip" class="btn btn--primary">Start Trip</button>
+                    <button id="endTrip" class="btn btn--secondary">End Trip</button>
+                    <button id="updatePassengers" class="btn btn--outline">Update Passengers</button>
+                    <button id="driverSOS" class="btn emergency-btn">🚨 SOS</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emergency SOS Modal -->
+    <div id="sosModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🚨 Emergency SOS</h3>
+                <button class="modal-close" id="sosClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Select emergency type:</p>
+                <div class="emergency-types">
+                    <button class="emergency-type" data-type="medical">🏥 Medical Emergency</button>
+                    <button class="emergency-type" data-type="accident">🚗 Accident</button>
+                    <button class="emergency-type" data-type="breakdown">🔧 Vehicle Breakdown</button>
+                    <button class="emergency-type" data-type="security">👮 Security Issue</button>
+                </div>
+                <div id="sosStatus" class="sos-status hidden">
+                    <p>Emergency alert sent! Help is on the way.</p>
+                    <p>Location shared: <span id="sosLocation">Getting location...</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
